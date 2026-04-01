@@ -1,1 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>카페 체크리스트</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .container {
+      max-width: 400px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+    }
+    input {
+      width: 70%;
+      padding: 10px;
+    }
+    button {
+      padding: 10px;
+      cursor: pointer;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    .done {
+      text-decoration: line-through;
+      color: gray;
+    }
+  </style>
+</head>
+<body>
 
+<div class="container">
+  <h1>☕ 카페 체크리스트</h1>
+  <input type="text" id="input" placeholder="할 일 입력">
+  <button onclick="addItem()">추가</button>
+
+  <ul id="list"></ul>
+</div>
+
+<script>
+  let items = JSON.parse(localStorage.getItem("items")) || [];
+
+  function save() {
+    localStorage.setItem("items", JSON.stringify(items));
+  }
+
+  function render() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    items.forEach((item, index) => {
+      const li = document.createElement("li");
+
+      const span = document.createElement("span");
+      span.textContent = item.text;
+      if (item.done) span.classList.add("done");
+
+      span.onclick = () => {
+        items[index].done = !items[index].done;
+        save();
+        render();
+      };
+
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "삭제";
+      delBtn.onclick = () => {
+        items.splice(index, 1);
+        save();
+        render();
+      };
+
+      li.appendChild(span);
+      li.appendChild(delBtn);
+      list.appendChild(li);
+    });
+  }
+
+  function addItem() {
+    const input = document.getElementById("input");
+    if (input.value.trim() === "") return;
+
+    items.push({ text: input.value, done: false });
+    input.value = "";
+    save();
+    render();
+  }
+
+  render();
+</script>
+
+</body>
+</html>
